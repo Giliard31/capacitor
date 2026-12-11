@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0284c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>CalcCapacitor Pro</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --primary-light: #e0f2fe;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* Splash Screen Canvas */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 70%, #f1f5f9 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+
+  #splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #splash-canvas {
+    width: 220px;
+    height: 220px;
+  }
+
+  .splash-title {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+
+  .splash-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .splash-skip {
+    margin-top: 18px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid #7dd3fc;
+    background: #ffffff;
+    color: #0369a1;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* App Shell */
+  .app-shell {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header.app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .brand span {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .grid-toggle {
+    display: flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .grid-toggle button {
+    border: none;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .grid-toggle button.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn-icon {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Tabs */
+  nav.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 63px;
+    z-index: 40;
+  }
+
+  nav.tabs button {
+    border: none;
+    background: transparent;
+    padding: 12px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  nav.tabs button.active {
+    color: var(--primary-dark);
+    border-bottom-color: var(--primary);
+    background: #f8fafc;
+  }
+
+  main.content {
+    flex: 1;
+    width: 100%;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-panel.active {
+    display: flex;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .section-box {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-alt);
+    margin-bottom: 12px;
+  }
+
+  .section-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .section-box-header strong {
+    font-size: 15px;
+    color: var(--primary-dark);
+  }
+
+  .toggle-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .toggle-inline input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    background: #ffffff;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-primary:active {
+    background: var(--primary-dark);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Compatible Chips & Cards */
+  .compat-group {
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+
+  .compat-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .compat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .compat-header h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .badge-orig {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .options-table {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .opt-row {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    background: var(--surface-alt);
+  }
+
+  .opt-row.exact {
+    border-color: #86efac;
+    background: #f0fdf4;
+  }
+
+  .opt-row.minus {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+
+  .opt-row.plus {
+    border-color: #fcd34d;
+    background: #fffbeb;
+  }
+
+  .opt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .opt-tag {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+
+  .tag-exact { background: #dcfce7; color: #15803d; }
+  .tag-minus { background: #dbeafe; color: #1d4ed8; }
+  .tag-plus  { background: #fef3c7; color: #b45309; }
+
+  .opt-spec {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .opt-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .status-banner {
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .status-approved { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+  .status-warn { background: var(--warning-bg); color: var(--warning); border: 1px solid #fcd34d; }
+  .status-reject { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+
+  .notes-list {
+    margin-top: 6px;
+    padding-left: 18px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .step-item {
+    border-left: 4px solid var(--primary);
+    padding: 8px 12px;
+    background: var(--surface-alt);
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+  }
+
+  .step-item strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .step-item p { font-size: 13px; color: var(--text-muted); }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .summary-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .summary-box small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .summary-box strong { font-size: 16px; }
+
+  .log-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .log-card small { display: block; color: var(--text-muted); font-size: 12px; }
+
+  .btn-del {
+    border: 1px solid #fca5a5;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="splash-screen" role="dialog" aria-label="Abertura">
+  <canvas id="splash-canvas" width="220" height="220"></canvas>
+  <div class="splash-title">CalcCapacitor Pro</div>
+  <div class="splash-sub">Compatibilidade de Capacitores • Ventiladores</div>
+  <button type="button" class="splash-skip" id="btn-skip-splash">Entrar</button>
+</div>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">µF</div>
+      <div>
+        <h1>CalcCapacitor Pro</h1>
+        <span>Cabeça &amp; Chave Seletora</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="grid-toggle" title="Tensão da rede elétrica">
+        <button type="button" id="btn-grid-127" data-grid="127">127V</button>
+        <button type="button" id="btn-grid-220" class="active" data-grid="220">220V</button>
+      </div>
+      <button type="button" class="btn-icon" id="btn-replay-splash" title="Ver animação">▶</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="active" data-tab="compat">Compatíveis</button>
+    <button type="button" data-tab="testar">Conferir Peça</button>
+    <button type="button" data-tab="guia">Guia</button>
+    <button type="button" data-tab="caixa">Caixa</button>
+  </nav>
+
+  <main class="content">
+    <!-- ABA 1: PERGUNTA OS DOIS CAPACITORES E MOSTRA COMPATÍVEIS PARA MENOS, EXATO E PARA MAIS -->
+    <section id="tab-compat" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">Quais capacitores você encontrou no ventilador?</div>
+        <div class="card-sub">Informe o capacitor da <strong>Cabeça</strong> e o da <strong>Chave (Caixinha)</strong>. O aplicativo calcula separadamente os compatíveis (para menos, exato e para mais) de cada um.</div>
+
+        <!-- 1. CAPACITOR DA CABEÇA -->
+        <div class="section-box">
+          <div class="section-box-header">
+            <strong>1. Capacitor da Cabeça (Motor)</strong>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chk-head" checked>
+              <span>Tem na cabeça</span>
+            </label>
+          </div>
+          <div id="fields-head" class="form-row">
+            <div class="field">
+              <label for="head-uf">Valor encontrado (µF)</label>
+              <input type="number" id="head-uf" step="0.5" min="1" max="60" value="7">
+            </div>
+            <div class="field">
+              <label for="head-vac">Tensão original (VAC)</label>
+              <select id="head-vac">
+                <option value="250" selected>250 VAC</option>
+                <option value="400">400 VAC</option>
+                <option value="450">450 VAC</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CAPACITOR DA CHAVE / CAIXINHA -->
+        <div class="section-box">
+          <div class="section-box-header">
+            <strong>2. Capacitor da Chave (Caixinha)</strong>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chk-box" checked>
+              <span>Tem na chave</span>
+            </label>
+          </div>
+          <div id="fields-box" class="form-row">
+            <div class="field">
+              <label for="box-uf">Valor encontrado (µF)</label>
+              <input type="number" id="box-uf" step="0.5" min="1" max="80" value="12">
+            </div>
+            <div class="field">
+              <label for="box-vac">Tensão original (VAC)</label>
+              <select id="box-vac">
+                <option value="250">250 VAC</option>
+                <option value="400">400 VAC</option>
+                <option value="450" selected>450 VAC</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-calc-all">Ver Capacitores Compatíveis (Para Menos e Para Mais)</button>
+      </div>
+
+      <!-- RESULTADO UNIFICADO E SEPARADO POR POSIÇÃO -->
+      <div class="card">
+        <div class="card-title">Opções Compatíveis Encontradas</div>
+        <div class="card-sub">Cada posição abaixo mostra o valor <strong>Exato</strong>, o compatível <strong>Para Menos</strong> e o compatível <strong>Para Mais</strong>.</div>
+        <div id="compat-results"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CONFERIR UMA PEÇA ESPECÍFICA -->
+    <section id="tab-testar" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Conferir Peça que Você Tem em Mãos</div>
+        <div class="card-sub">Escolha onde vai instalar (Cabeça ou Chave) e digite o valor da peça que você tem.</div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="test-pos">Onde vai colocar?</label>
+            <select id="test-pos">
+              <option value="head">Na Cabeça (Motor)</option>
+              <option value="box" selected>Na Chave (Caixinha)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="test-orig-uf">Valor Original (µF)</label>
+            <input type="number" id="test-orig-uf" step="0.5" min="1" max="80" value="12">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:10px; margin-bottom:12px;">
+          <div class="field">
+            <label for="test-cand-uf">Peça em Mãos (µF)</label>
+            <input type="number" id="test-cand-uf" step="0.5" min="1" max="80" value="12">
+          </div>
+          <div class="field">
+            <label for="test-cand-vac">Tensão da Peça (VAC)</label>
+            <select id="test-cand-vac">
+              <option value="250" selected>250 VAC</option>
+              <option value="400">400 VAC</option>
+              <option value="450">450 VAC</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-run-test">Analisar Compatibilidade</button>
+        <div id="out-test"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: GUIA -->
+    <section id="tab-guia" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Regras Práticas de Bancada</div>
+        <div class="card-sub">Como interpretar valores para menos e para mais sem danificar o motor.</div>
+
+        <div class="step-item">
+          <strong>Na Cabeça (Motor): tolerância curta (±10% a +15%)</strong>
+          <p>Usar um pouco para menos (ex.: 6µF no lugar de 7µF) deixa a partida mais fraca. Usar um pouco para mais (ex.: 8µF no lugar de 7µF) dá mais torque de partida, desde que o motor não aqueça em excesso.</p>
+        </div>
+
+        <div class="step-item">
+          <strong>Na Chave (Caixinha): controla as marchas 1 e 2</strong>
+          <p>Usar valor para menos (ex.: 8µF ou 10µF no lugar de 12µF) não queima nada, apenas faz as velocidades 1 e 2 girarem mais devagar. Usar um pouco para mais (ex.: 14µF ou 15µF) deixa as marchas 1 e 2 mais fortes.</p>
+        </div>
+
+        <div class="step-item">
+          <strong>Tensão (250VAC vs 450VAC) em rede 220V</strong>
+          <p>Você sempre pode colocar um capacitor de tensão <strong>maior</strong> (450VAC no lugar de 250VAC). Em rede 220V, 450VAC dá muito mais segurança e durabilidade.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: CAIXA -->
+    <section id="tab-caixa" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Controle de Serviços e Lucro</div>
+        <div class="card-sub">Registre quanto gastou de peça e quanto cobrou no serviço.</div>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <small>Peças</small>
+            <strong id="sum-parts">R$ 0,00</strong>
+          </div>
+          <div class="summary-box">
+            <small>Mão de Obra</small>
+            <strong id="sum-labor">R$ 0,00</strong>
+          </div>
+          <div class="summary-box">
+            <small>Total</small>
+            <strong id="sum-total">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="log-desc">Serviço</label>
+            <input type="text" id="log-desc" placeholder="Ex.: Ventilador parede 12µF">
+          </div>
+          <div class="field">
+            <label for="log-parts">Peça (R$)</label>
+            <input type="number" id="log-parts" step="1" min="0" value="40">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="log-labor">Mão de Obra (R$)</label>
+            <input type="number" id="log-labor" step="1" min="0" value="50">
+          </div>
+          <div class="field">
+            <label for="log-price">Cobrado (R$)</label>
+            <input type="number" id="log-price" step="1" min="0" value="90">
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-add-log">Salvar Serviço</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Histórico e Backup JSON</div>
+        <div id="log-list" style="margin-top:8px; margin-bottom:10px;"></div>
+        <div class="form-row">
+          <button type="button" class="btn-secondary" id="btn-export-json">Exportar JSON</button>
+          <button type="button" class="btn-secondary" id="btn-import-trigger">Importar JSON</button>
+          <input type="file" id="file-import-json" accept=".json,application/json" style="display:none;">
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "calccapacitor_pro_v2";
+  const STD_VALUES = [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 7.5, 8, 9, 10, 12, 14, 15, 16, 18, 20, 25, 30, 35, 40, 45, 50];
+
+  const state = {
+    grid: "220",
+    hasHead: true,
+    hasBox: true,
+    logs: [
+      { id: 1, desc: "Ventilador — troca capacitor chave 12µF", parts: 40, labor: 50, price: 90 }
+    ]
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function formatBRL(v) {
+    return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p.grid === "127" || p.grid === "220") state.grid = p.grid;
+      if (typeof p.hasHead === "boolean") state.hasHead = p.hasHead;
+      if (typeof p.hasBox === "boolean") state.hasBox = p.hasBox;
+      if (Array.isArray(p.logs)) state.logs = p.logs;
+    } catch (e) {}
+  }
+
+  /* Splash Canvas */
+  let splashTimer = null;
+  let splashAnimId = null;
+
+  function runSplashCanvas() {
+    const screen = document.getElementById("splash-screen");
+    const canvas = document.getElementById("splash-canvas");
+    if (!screen || !canvas) return;
+
+    screen.classList.remove("hidden");
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 220;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (splashAnimId) cancelAnimationFrame(splashAnimId);
+    if (splashTimer) clearTimeout(splashTimer);
+
+    let angle = 0;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    function draw() {
+      ctx.clearRect(0, 0, size, size);
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.fillStyle = i === 0 ? "#0284c7" : "#0369a1";
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.quadraticCurveTo(40, -42, 66, -15);
+        ctx.quadraticCurveTo(48, 13, 0, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("µF", 0, 1);
+      ctx.restore();
+
+      angle += 0.14;
+      splashAnimId = requestAnimationFrame(draw);
+    }
+
+    draw();
+    splashTimer = setTimeout(closeSplash, 1600);
+  }
+
+  function closeSplash() {
+    const screen = document.getElementById("splash-screen");
+    if (screen) screen.classList.add("hidden");
+    if (splashTimer) clearTimeout(splashTimer);
+    if (splashAnimId) {
+      cancelAnimationFrame(splashAnimId);
+      splashAnimId = null;
+    }
+  }
+
+  /* Helpers para achar valores comerciais para menos e para mais */
+  function findLowerStd(uf) {
+    const below = STD_VALUES.filter((v) => v < uf);
+    if (below.length > 0) return below[below.length - 1];
+    return Math.max(1, Number((uf * 0.85).toFixed(1)));
+  }
+
+  function findHigherStd(uf) {
+    const above = STD_VALUES.filter((v) => v > uf);
+    if (above.length > 0) return above[0];
+    return Number((uf * 1.15).toFixed(1));
+  }
+
+  function buildCompatBlock(role, uf, origVac) {
+    const isHead = role === "head";
+    const title = isHead ? "Cabeça do Motor (2 Fios)" : "Chave / Caixinha Seletora (2 Fios)";
+    const recVac = state.grid === "220" ? Math.max(origVac, 450) : Math.max(origVac, 250);
+    const vacText = state.grid === "220" ? "450VAC (ideal para 220V)" : `${recVac}VAC ou 450VAC`;
+
+    const minusUf = findLowerStd(uf);
+    const plusUf = findHigherStd(uf);
+
+    const minusDesc = isHead
+      ? `Funciona como alternativa, mas deixa a partida e o giro um pouco mais fracos que o original (${uf}µF).`
+      : `Compatível e seguro: não queima o motor, mas deixa as velocidades 1 e 2 mais lentas que o original.`;
+
+    const plusDesc = isHead
+      ? `Dá um pouco mais de força de partida. Aceitável até cerca de +15% se o motor não esquentar demais.`
+      : `Compatível: deixa as velocidades 1 e 2 um pouco mais rápidas e fortes que o original.`;
+
+    return `
+      <div class="compat-group">
+        <div class="compat-header">
+          <h3>${title}</h3>
+          <span class="badge-orig">Encontrado: ${uf}µF • ${origVac}VAC</span>
+        </div>
+
+        <div class="options-table">
+          <div class="opt-row minus">
+            <div class="opt-top">
+              <span class="opt-spec">${minusUf}µF × ${vacText}</span>
+              <span class="opt-tag tag-minus">Para Menos</span>
+            </div>
+            <div class="opt-desc">${minusDesc}</div>
+          </div>
+
+          <div class="opt-row exact">
+            <div class="opt-top">
+              <span class="opt-spec">${uf}µF × ${vacText}</span>
+              <span class="opt-tag tag-exact">Exato (Ideal)</span>
+            </div>
+            <div class="opt-desc">Mantém exatamente o desempenho e as rotações originais de fábrica.</div>
+          </div>
+
+          <div class="opt-row plus">
+            <div class="opt-top">
+              <span class="opt-spec">${plusUf}µF × ${vacText}</span>
+              <span class="opt-tag tag-plus">Para Mais</span>
+            </div>
+            <div class="opt-desc">${plusDesc}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function calculateAllCompat() {
+    const container = document.getElementById("compat-results");
+    if (!container) return;
+
+    const blocks = [];
+
+    if (state.hasHead) {
+      const hUf = parseFloat(document.getElementById("head-uf").value);
+      const hVac = parseInt(document.getElementById("head-vac").value, 10) || 250;
+      if (hUf && hUf > 0) {
+        blocks.push(buildCompatBlock("head", hUf, hVac));
+      }
+    }
+
+    if (state.hasBox) {
+      const bUf = parseFloat(document.getElementById("box-uf").value);
+      const bVac = parseInt(document.getElementById("box-vac").value, 10) || 450;
+      if (bUf && bUf > 0) {
+        blocks.push(buildCompatBlock("box", bUf, bVac));
+      }
+    }
+
+    if (blocks.length === 0) {
+      container.innerHTML = `<p style="font-size:14px; color:var(--text-muted);">Marque pelo menos um capacitor (Cabeça ou Chave) e informe o valor em µF.</p>`;
+      return;
+    }
+
+    container.innerHTML = blocks.join("");
+  }
+
+  function syncChecksUI() {
+    const chkHead = document.getElementById("chk-head");
+    const chkBox = document.getElementById("chk-box");
+    chkHead.checked = state.hasHead;
+    chkBox.checked = state.hasBox;
+    document.getElementById("fields-head").style.display = state.hasHead ? "grid" : "none";
+    document.getElementById("fields-box").style.display = state.hasBox ? "grid" : "none";
+  }
+
+  function setGrid(g) {
+    state.grid = g === "127" ? "127" : "220";
+    document.querySelectorAll(".grid-toggle button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.grid === state.grid);
+    });
+    saveState();
+    calculateAllCompat();
+    runTest();
+  }
+
+  function setTab(tab) {
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === "tab-" + tab);
+    });
+  }
+
+  function runTest() {
+    const out = document.getElementById("out-test");
+    if (!out) return;
+    const pos = document.getElementById("test-pos").value;
+    const origUf = parseFloat(document.getElementById("test-orig-uf").value) || 12;
+    const candUf = parseFloat(document.getElementById("test-cand-uf").value) || 12;
+    const candVac = parseInt(document.getElementById("test-cand-vac").value, 10) || 250;
+
+    const ratio = candUf / origUf;
+    const notes = [];
+    let level = "approved";
+    let title = "COMPATÍVEL — Pode usar esta peça";
+
+    if (state.grid === "220" && candVac < 400) {
+      if (pos === "head") {
+        level = "reject";
+        title = "EVITAR NA CABEÇA EM 220V — Tensão 250VAC baixa";
+        notes.push("Na cabeça do motor em 220V, use preferencialmente capacitor de 450VAC.");
+      } else {
+        level = "warn";
+        title = "COMPATÍVEL COM RESSALVA — 250VAC na Chave em 220V";
+        notes.push("Funciona na chave em série, mas a versão de 450VAC dura mais em rede 220V.");
+      }
+    }
+
+    if (ratio < 0.65 || ratio > 1.35) {
+      level = "reject";
+      title = "NÃO COMPATÍVEL — Valor muito distante do original";
+      notes.push(`A peça de ${candUf}µF está muito fora da faixa segura para ${origUf}µF.`);
+    } else if (candUf < origUf) {
+      if (level !== "reject") level = "warn";
+      notes.push(
+        pos === "head"
+          ? `Valor para menos (${candUf}µF): partida e rotação um pouco mais fracas.`
+          : `Valor para menos (${candUf}µF): velocidades 1 e 2 vão girar mais devagar.`
+      );
+    } else if (candUf > origUf) {
+      if (level !== "reject") level = "warn";
+      notes.push(
+        pos === "head"
+          ? `Valor para mais (${candUf}µF): partida mais forte; observe se o motor não esquenta.`
+          : `Valor para mais (${candUf}µF): velocidades 1 e 2 ficam mais fortes.`
+      );
+    } else {
+      notes.push(`Valor exato (${candUf}µF) mantido.`);
+    }
+
+    const cls = level === "approved" ? "status-approved" : level === "warn" ? "status-warn" : "status-reject";
+    out.innerHTML = `
+      <div class="status-banner ${cls}">
+        <div>${title}</div>
+        <ul class="notes-list">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+      </div>
+    `;
+  }
+
+  /* Logs */
+  function renderLogs() {
+    let p = 0, l = 0, t = 0;
+    state.logs.forEach((x) => {
+      p += Number(x.parts) || 0;
+      l += Number(x.labor) || 0;
+      t += Number(x.price) || 0;
+    });
+    document.getElementById("sum-parts").textContent = formatBRL(p);
+    document.getElementById("sum-labor").textContent = formatBRL(l);
+    document.getElementById("sum-total").textContent = formatBRL(t);
+
+    const listEl = document.getElementById("log-list");
+    if (!listEl) return;
+    if (!state.logs.length) {
+      listEl.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">Nenhum serviço salvo.</p>`;
+      return;
+    }
+    listEl.innerHTML = state.logs
+      .map(
+        (x) => `
+      <div class="log-card">
+        <div>
+          <strong>${x.desc}</strong>
+          <small>Peça: ${formatBRL(x.parts)} • Mão de obra: ${formatBRL(x.labor)} • Cobrado: <strong>${formatBRL(x.price)}</strong></small>
+        </div>
+        <button type="button" class="btn-del" data-del-id="${x.id}">Excluir</button>
+      </div>`
+      )
+      .join("");
+  }
+
+  function addLog() {
+    const desc = document.getElementById("log-desc").value.trim() || "Conserto ventilador";
+    const parts = parseFloat(document.getElementById("log-parts").value) || 0;
+    const labor = parseFloat(document.getElementById("log-labor").value) || 0;
+    const price = parseFloat(document.getElementById("log-price").value) || (parts + labor);
+    state.logs.unshift({ id: Date.now(), desc, parts, labor, price });
+    document.getElementById("log-desc").value = "";
+    saveState();
+    renderLogs();
+    showToast("Serviço salvo!");
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "calccapacitor-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("JSON exportado!");
+  }
+
+  function importJSON(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.logs)) {
+          state.logs = parsed.logs;
+          if (parsed.grid === "127" || parsed.grid === "220") state.grid = parsed.grid;
+          saveState();
+          setGrid(state.grid);
+          renderLogs();
+          showToast("Backup restaurado!");
+        }
+      } catch (err) {
+        showToast("Arquivo JSON inválido.");
+      }
+    };
+    r.readAsText(file);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadState();
+
+    document.getElementById("btn-skip-splash").addEventListener("click", closeSplash);
+    document.getElementById("btn-replay-splash").addEventListener("click", runSplashCanvas);
+
+    document.querySelectorAll(".grid-toggle button").forEach((btn) => {
+      btn.addEventListener("click", () => setGrid(btn.dataset.grid));
+    });
+
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    document.getElementById("chk-head").addEventListener("change", (e) => {
+      state.hasHead = e.target.checked;
+      saveState();
+      syncChecksUI();
+      calculateAllCompat();
+    });
+
+    document.getElementById("chk-box").addEventListener("change", (e) => {
+      state.hasBox = e.target.checked;
+      saveState();
+      syncChecksUI();
+      calculateAllCompat();
+    });
+
+    document.getElementById("btn-calc-all").addEventListener("click", () => {
+      calculateAllCompat();
+      showToast("Lista de compatíveis atualizada!");
+    });
+
+    document.getElementById("btn-run-test").addEventListener("click", runTest);
+    document.getElementById("btn-add-log").addEventListener("click", addLog);
+
+    document.getElementById("log-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      const id = Number(btn.dataset.delId);
+      state.logs = state.logs.filter((x) => x.id !== id);
+      saveState();
+      renderLogs();
+      showToast("Excluído.");
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", exportJSON);
+    document.getElementById("btn-import-trigger").addEventListener("click", () => {
+      document.getElementById("file-import-json").click();
+    });
+    document.getElementById("file-import-json").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importJSON(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    syncChecksUI();
+    setGrid(state.grid);
+    calculateAllCompat();
+    runTest();
+    renderLogs();
+    runSplashCanvas();
+  });
+})();
+</script>
+</body>
+</html>
