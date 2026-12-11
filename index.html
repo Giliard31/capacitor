@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0284c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>CalcCapacitor</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --primary-light: #e0f2fe;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  /* Splash Screen Canvas */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 75%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+
+  #splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #splash-canvas {
+    width: 200px;
+    height: 200px;
+  }
+
+  .splash-title {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+
+  .splash-skip {
+    margin-top: 16px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid #7dd3fc;
+    background: #ffffff;
+    color: #0369a1;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Header */
+  header.app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-toggle {
+    display: flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .grid-toggle button {
+    border: none;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .grid-toggle button.active {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn-icon {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Main Container */
+  main.content {
+    width: 100%;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 32px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .step-badge {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .part-row {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .part-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .part-label span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 11px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background: #ffffff;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .btn-primary:active {
+    background: var(--primary-dark);
+  }
+
+  /* Clean Range Pills */
+  .range-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-alt);
+    margin-bottom: 10px;
+  }
+
+  .range-box:last-child {
+    margin-bottom: 0;
+  }
+
+  .range-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .pills-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .pill-val {
+    border-radius: 9px;
+    padding: 10px 6px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: #ffffff;
+  }
+
+  .pill-val small {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .pill-val strong {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .pill-minus { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .pill-exact { background: #dcfce7; border-color: #86efac; color: #15803d; }
+  .pill-plus  { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+
+  .vac-tip {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  /* Final Verdict Banner */
+  .verdict-box {
+    margin-top: 14px;
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .verdict-good {
+    background: var(--success-bg);
+    border: 2px solid #4ade80;
+    color: #14532d;
+  }
+
+  .verdict-ok {
+    background: var(--warning-bg);
+    border: 2px solid #fbbf24;
+    color: #78350f;
+  }
+
+  .verdict-bad {
+    background: var(--danger-bg);
+    border: 2px solid #f87171;
+    color: #7f1d1d;
+  }
+
+  .verdict-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .verdict-desc {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* Drawer / Modal for Caixa & Backup */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .btn-close {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .summary-strip {
+    display: flex;
+    justify-content: space-between;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  .btn-del {
+    border: 1px solid #fca5a5;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-alt);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="splash-screen" role="dialog" aria-label="Abertura">
+  <canvas id="splash-canvas" width="200" height="200"></canvas>
+  <div class="splash-title">CalcCapacitor</div>
+  <button type="button" class="splash-skip" id="btn-skip-splash">Entrar</button>
+</div>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-badge">µF</div>
+    <h1>CalcCapacitor</h1>
+  </div>
+  <div class="header-right">
+    <div class="grid-toggle" title="Tensão da rede">
+      <button type="button" id="btn-grid-127" data-grid="127">127V</button>
+      <button type="button" id="btn-grid-220" class="active" data-grid="220">220V</button>
+    </div>
+    <button type="button" class="btn-icon" id="btn-open-caixa" title="Caixa e Backup">R$</button>
+    <button type="button" class="btn-icon" id="btn-replay-splash" title="Animação">▶</button>
+  </div>
+</header>
+
+<main class="content">
+  <!-- PASSO 1: OS DOIS CAPACITORES ENCONTRADOS NO VENTILADOR -->
+  <section class="card">
+    <span class="step-badge">PASSO 1</span>
+    <h2 class="card-title">Capacitores do Ventilador</h2>
+
+    <div class="part-row">
+      <div class="part-label">
+        Capacitor da Cabeça <span>(Motor)</span>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="head-uf">Valor (µF)</label>
+          <input type="number" id="head-uf" step="0.5" min="0" max="60" value="7" placeholder="Ex: 7">
+        </div>
+        <div class="field">
+          <label for="head-vac">Tensão (VAC)</label>
+          <select id="head-vac">
+            <option value="250" selected>250 VAC</option>
+            <option value="400">400 VAC</option>
+            <option value="450">450 VAC</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="part-row" style="margin-bottom: 12px;">
+      <div class="part-label">
+        Capacitor da Chave <span>(Caixinha)</span>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="box-uf">Valor (µF)</label>
+          <input type="number" id="box-uf" step="0.5" min="0" max="80" value="12" placeholder="Ex: 12">
+        </div>
+        <div class="field">
+          <label for="box-vac">Tensão (VAC)</label>
+          <select id="box-vac">
+            <option value="250">250 VAC</option>
+            <option value="400">400 VAC</option>
+            <option value="450" selected>450 VAC</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="btn-calc-ranges">Calcular Opções (Mais ou Menos)</button>
+  </section>
+
+  <!-- PASSO 2: OPÇÕES PARA MENOS, EXATO E PARA MAIS -->
+  <section class="card" id="ranges-section">
+    <span class="step-badge">PASSO 2</span>
+    <h2 class="card-title">O que você pode usar</h2>
+    <div id="ranges-output"></div>
+  </section>
+
+  <!-- PASSO 3: O QUE ENCONTREI NO MERCADO -> AVALIAÇÃO FINAL -->
+  <section class="card">
+    <span class="step-badge">PASSO 3</span>
+    <h2 class="card-title">O que você encontrou no mercado?</h2>
+
+    <div class="form-row" style="margin-bottom: 10px;">
+      <div class="field" style="grid-column: span 2;">
+        <label for="mkt-pos">Onde vai colocar essa peça?</label>
+        <select id="mkt-pos">
+          <option value="head">Na Cabeça (Motor)</option>
+          <option value="box" selected>Na Chave (Caixinha)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom: 12px;">
+      <div class="field">
+        <label for="mkt-uf">Valor encontrado (µF)</label>
+        <input type="number" id="mkt-uf" step="0.5" min="1" max="80" value="12">
+      </div>
+      <div class="field">
+        <label for="mkt-vac">Tensão encontrada (VAC)</label>
+        <select id="mkt-vac">
+          <option value="250" selected>250 VAC</option>
+          <option value="400">400 VAC</option>
+          <option value="450">450 VAC</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="btn-evaluate">Dar Avaliação Final</button>
+
+    <div id="final-verdict"></div>
+  </section>
+</main>
+
+<!-- Gaveta Discreta de Caixa e Backup JSON -->
+<div class="modal-backdrop" id="caixa-modal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2>Caixa &amp; Backup</h2>
+      <button type="button" class="btn-close" id="btn-close-caixa">Fechar</button>
+    </div>
+
+    <div class="summary-strip">
+      <span>Peças: <strong id="sum-parts">R$ 0,00</strong></span>
+      <span>Lucro: <strong id="sum-labor">R$ 0,00</strong></span>
+      <span>Total: <strong id="sum-total">R$ 0,00</strong></span>
+    </div>
+
+    <div class="form-row" style="margin-bottom: 8px;">
+      <div class="field">
+        <label for="log-desc">Serviço</label>
+        <input type="text" id="log-desc" placeholder="Ex.: Ventilador 12µF">
+      </div>
+      <div class="field">
+        <label for="log-parts">Peça (R$)</label>
+        <input type="number" id="log-parts" value="40">
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom: 10px;">
+      <div class="field">
+        <label for="log-labor">Mão de Obra (R$)</label>
+        <input type="number" id="log-labor" value="50">
+      </div>
+      <div class="field">
+        <label for="log-price">Cobrado (R$)</label>
+        <input type="number" id="log-price" value="90">
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="btn-add-log" style="margin-bottom: 14px;">Salvar Serviço</button>
+
+    <div id="log-list" style="margin-bottom: 12px;"></div>
+
+    <div class="form-row">
+      <button type="button" class="btn-secondary" id="btn-export-json">Exportar JSON</button>
+      <button type="button" class="btn-secondary" id="btn-import-trigger">Importar JSON</button>
+      <input type="file" id="file-import-json" accept=".json,application/json" style="display:none;">
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "calccapacitor_clean_v3";
+  const STD_VALUES = [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 7.5, 8, 9, 10, 12, 14, 15, 16, 18, 20, 25, 30, 35, 40, 45, 50];
+
+  const state = {
+    grid: "220",
+    logs: [
+      { id: 1, desc: "Ventilador — troca capacitor chave 12µF", parts: 40, labor: 50, price: 90 }
+    ]
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  function formatBRL(v) {
+    return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p.grid === "127" || p.grid === "220") state.grid = p.grid;
+      if (Array.isArray(p.logs)) state.logs = p.logs;
+    } catch (e) {}
+  }
+
+  /* Splash Canvas */
+  let splashTimer = null;
+  let splashAnimId = null;
+
+  function runSplashCanvas() {
+    const screen = document.getElementById("splash-screen");
+    const canvas = document.getElementById("splash-canvas");
+    if (!screen || !canvas) return;
+
+    screen.classList.remove("hidden");
+    const ctx = canvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = 200;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (splashAnimId) cancelAnimationFrame(splashAnimId);
+    if (splashTimer) clearTimeout(splashTimer);
+
+    let angle = 0;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    function draw() {
+      ctx.clearRect(0, 0, size, size);
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.fillStyle = i === 0 ? "#0284c7" : "#0369a1";
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.quadraticCurveTo(36, -38, 60, -14);
+        ctx.quadraticCurveTo(44, 12, 0, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("µF", 0, 1);
+      ctx.restore();
+
+      angle += 0.14;
+      splashAnimId = requestAnimationFrame(draw);
+    }
+
+    draw();
+    splashTimer = setTimeout(closeSplash, 1400);
+  }
+
+  function closeSplash() {
+    const screen = document.getElementById("splash-screen");
+    if (screen) screen.classList.add("hidden");
+    if (splashTimer) clearTimeout(splashTimer);
+    if (splashAnimId) {
+      cancelAnimationFrame(splashAnimId);
+      splashAnimId = null;
+    }
+  }
+
+  function getLowerStd(uf) {
+    const below = STD_VALUES.filter((v) => v < uf);
+    return below.length ? below[below.length - 1] : Math.max(1, Number((uf * 0.85).toFixed(1)));
+  }
+
+  function getHigherStd(uf) {
+    const above = STD_VALUES.filter((v) => v > uf);
+    return above.length ? above[0] : Number((uf * 1.15).toFixed(1));
+  }
+
+  function renderRangeCard(label, uf, origVac) {
+    const minus = getLowerStd(uf);
+    const plus = getHigherStd(uf);
+    const recVac = state.grid === "220" ? "450VAC (recomendado em 220V)" : `${Math.max(origVac, 250)}VAC ou 450VAC`;
+
+    return `
+      <div class="range-box">
+        <div class="range-title">${label} (Original: ${uf}µF)</div>
+        <div class="pills-3">
+          <div class="pill-val pill-minus">
+            <small>Para Menos</small>
+            <strong>${minus}µF</strong>
+          </div>
+          <div class="pill-val pill-exact">
+            <small>Exato</small>
+            <strong>${uf}µF</strong>
+          </div>
+          <div class="pill-val pill-plus">
+            <small>Para Mais</small>
+            <strong>${plus}µF</strong>
+          </div>
+        </div>
+        <div class="vac-tip">Tensão indicada: ${recVac}</div>
+      </div>
+    `;
+  }
+
+  function updateRanges() {
+    const out = document.getElementById("ranges-output");
+    if (!out) return;
+    const hUf = parseFloat(document.getElementById("head-uf").value);
+    const hVac = parseInt(document.getElementById("head-vac").value, 10) || 250;
+    const bUf = parseFloat(document.getElementById("box-uf").value);
+    const bVac = parseInt(document.getElementById("box-vac").value, 10) || 450;
+
+    const parts = [];
+    if (hUf > 0) parts.push(renderRangeCard("Cabeça (Motor)", hUf, hVac));
+    if (bUf > 0) parts.push(renderRangeCard("Chave (Caixinha)", bUf, bVac));
+
+    out.innerHTML = parts.length
+      ? parts.join("")
+      : `<p style="color:var(--text-muted); font-size:14px;">Digite o valor em µF de pelo menos um capacitor acima.</p>`;
+  }
+
+  function evaluateMarketPart() {
+    const out = document.getElementById("final-verdict");
+    if (!out) return;
+
+    const pos = document.getElementById("mkt-pos").value;
+    const origUf = pos === "head"
+      ? parseFloat(document.getElementById("head-uf").value)
+      : parseFloat(document.getElementById("box-uf").value);
+
+    const foundUf = parseFloat(document.getElementById("mkt-uf").value);
+    const foundVac = parseInt(document.getElementById("mkt-vac").value, 10) || 250;
+
+    if (!origUf || origUf <= 0) {
+      out.innerHTML = `
+        <div class="verdict-box verdict-ok">
+          <div class="verdict-title">Preencha o Passo 1 primeiro</div>
+          <div class="verdict-desc">Informe o valor original da ${pos === "head" ? "Cabeça" : "Chave"} lá em cima para eu comparar.</div>
+        </div>`;
+      return;
+    }
+
+    if (!foundUf || foundUf <= 0) {
+      out.innerHTML = `
+        <div class="verdict-box verdict-ok">
+          <div class="verdict-title">Digite o µF encontrado</div>
+          <div class="verdict-desc">Informe quantos microfarads (µF) tem a peça que você achou no mercado.</div>
+        </div>`;
+      return;
+    }
+
+    const ratio = foundUf / origUf;
+    const lugar = pos === "head" ? "na Cabeça" : "na Chave";
+
+    // Regras de veredito final claro
+    if (ratio < 0.65 || ratio > 1.35) {
+      out.innerHTML = `
+        <div class="verdict-box verdict-bad">
+          <div class="verdict-title">❌ NÃO É BOM — Não compre</div>
+          <div class="verdict-desc">O valor de ${foundUf}µF está muito longe do original (${origUf}µF) para usar ${lugar}.</div>
+        </div>`;
+      return;
+    }
+
+    if (state.grid === "220" && foundVac < 400 && pos === "head") {
+      out.innerHTML = `
+        <div class="verdict-box verdict-bad">
+          <div class="verdict-title">❌ NÃO É BOM para Cabeça em 220V</div>
+          <div class="verdict-desc">Como a rede é 220V, na Cabeça do motor o ideal é 450VAC. Esse de ${foundVac}VAC trabalha no limite e pode estourar cedo.</div>
+        </div>`;
+      return;
+    }
+
+    if (state.grid === "220" && foundVac < 400 && pos === "box") {
+      const diffMsg = foundUf === origUf
+        ? `Valor exato (${foundUf}µF).`
+        : foundUf < origUf
+          ? `Como é menor (${foundUf}µF vs ${origUf}µF), as velocidades 1 e 2 ficam mais fracas.`
+          : `Como é maior (${foundUf}µF vs ${origUf}µF), as velocidades 1 e 2 ficam mais fortes.`;
+      out.innerHTML = `
+        <div class="verdict-box verdict-ok">
+          <div class="verdict-title">⚠️ DÁ PARA USAR (Funciona bem)</div>
+          <div class="verdict-desc">${diffMsg} Na Chave em série ele funciona em 220V, mas se achar o de 450VAC dura ainda mais.</div>
+        </div>`;
+      return;
+    }
+
+    if (foundUf === origUf) {
+      out.innerHTML = `
+        <div class="verdict-box verdict-good">
+          <div class="verdict-title">✅ EXCELENTE — Pode comprar sem medo</div>
+          <div class="verdict-desc">Peça exata (${foundUf}µF × ${foundVac}VAC) para colocar ${lugar} na rede ${state.grid}V. Vai manter o ventilador 100% original.</div>
+        </div>`;
+      return;
+    }
+
+    if (foundUf < origUf) {
+      const efeito = pos === "head"
+        ? "vai dar partida e giro um pouco mais fracos que o original, mas não queima o motor."
+        : "não queima nada, apenas deixa as velocidades 1 e 2 um pouco mais lentas.";
+      out.innerHTML = `
+        <div class="verdict-box verdict-ok">
+          <div class="verdict-title">✅ BOM (Compatível para menos)</div>
+          <div class="verdict-desc">Pode usar ${lugar}: ${efeito}</div>
+        </div>`;
+      return;
+    }
+
+    const efeitoMais = pos === "head"
+      ? "dá um pouco mais de força na partida e está dentro da margem segura."
+      : "deixa as velocidades 1 e 2 um pouco mais fortes e funciona bem.";
+    out.innerHTML = `
+      <div class="verdict-box verdict-ok">
+        <div class="verdict-title">✅ BOM (Compatível para mais)</div>
+        <div class="verdict-desc">Pode usar ${lugar}: ${efeitoMais}</div>
+      </div>`;
+  }
+
+  function setGrid(g) {
+    state.grid = g === "127" ? "127" : "220";
+    document.querySelectorAll(".grid-toggle button").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.grid === state.grid);
+    });
+    saveState();
+    updateRanges();
+    evaluateMarketPart();
+  }
+
+  /* Caixa / Logs */
+  function renderLogs() {
+    let p = 0, l = 0, t = 0;
+    state.logs.forEach((x) => {
+      p += Number(x.parts) || 0;
+      l += Number(x.labor) || 0;
+      t += Number(x.price) || 0;
+    });
+    document.getElementById("sum-parts").textContent = formatBRL(p);
+    document.getElementById("sum-labor").textContent = formatBRL(l);
+    document.getElementById("sum-total").textContent = formatBRL(t);
+
+    const listEl = document.getElementById("log-list");
+    if (!listEl) return;
+    listEl.innerHTML = state.logs.length
+      ? state.logs.map((x) => `
+        <div class="log-item">
+          <div>
+            <strong>${x.desc}</strong><br>
+            <small style="color:var(--text-muted);">Peça ${formatBRL(x.parts)} • Cobrado <strong>${formatBRL(x.price)}</strong></small>
+          </div>
+          <button type="button" class="btn-del" data-del-id="${x.id}">Excluir</button>
+        </div>`).join("")
+      : `<p style="font-size:13px; color:var(--text-muted);">Nenhum serviço salvo.</p>`;
+  }
+
+  function addLog() {
+    const desc = document.getElementById("log-desc").value.trim() || "Conserto ventilador";
+    const parts = parseFloat(document.getElementById("log-parts").value) || 0;
+    const labor = parseFloat(document.getElementById("log-labor").value) || 0;
+    const price = parseFloat(document.getElementById("log-price").value) || (parts + labor);
+    state.logs.unshift({ id: Date.now(), desc, parts, labor, price });
+    document.getElementById("log-desc").value = "";
+    saveState();
+    renderLogs();
+    showToast("Serviço salvo!");
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "calccapacitor-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("JSON exportado!");
+  }
+
+  function importJSON(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.logs)) {
+          state.logs = parsed.logs;
+          if (parsed.grid === "127" || parsed.grid === "220") state.grid = parsed.grid;
+          saveState();
+          setGrid(state.grid);
+          renderLogs();
+          showToast("Backup restaurado!");
+        }
+      } catch (err) {
+        showToast("JSON inválido.");
+      }
+    };
+    r.readAsText(file);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadState();
+
+    document.getElementById("btn-skip-splash").addEventListener("click", closeSplash);
+    document.getElementById("btn-replay-splash").addEventListener("click", runSplashCanvas);
+
+    document.querySelectorAll(".grid-toggle button").forEach((btn) => {
+      btn.addEventListener("click", () => setGrid(btn.dataset.grid));
+    });
+
+    document.getElementById("btn-calc-ranges").addEventListener("click", () => {
+      updateRanges();
+      evaluateMarketPart();
+      showToast("Opções atualizadas!");
+    });
+
+    document.getElementById("btn-evaluate").addEventListener("click", () => {
+      evaluateMarketPart();
+    });
+
+    document.getElementById("mkt-pos").addEventListener("change", () => {
+      const pos = document.getElementById("mkt-pos").value;
+      const val = pos === "head"
+        ? document.getElementById("head-uf").value
+        : document.getElementById("box-uf").value;
+      if (val) document.getElementById("mkt-uf").value = val;
+      evaluateMarketPart();
+    });
+
+    // Caixa modal
+    const modal = document.getElementById("caixa-modal");
+    document.getElementById("btn-open-caixa").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("btn-close-caixa").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    document.getElementById("btn-add-log").addEventListener("click", addLog);
+    document.getElementById("log-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      state.logs = state.logs.filter((x) => x.id !== Number(btn.dataset.delId));
+      saveState();
+      renderLogs();
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", exportJSON);
+    document.getElementById("btn-import-trigger").addEventListener("click", () => {
+      document.getElementById("file-import-json").click();
+    });
+    document.getElementById("file-import-json").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importJSON(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    setGrid(state.grid);
+    updateRanges();
+    evaluateMarketPart();
+    renderLogs();
+    runSplashCanvas();
+  });
+})();
+</script>
+</body>
+</html>
